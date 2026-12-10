@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>iOS Clock 25 Tones</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#000;color:#fff;font-family:-apple-system,sans-serif;display:flex;justify-content:center;height:100vh;overflow:hidden}
+.w{width:100%;max-width:360px;display:flex;flex-direction:column;justify-content:space-between;padding:10px 14px 8px;position:relative}
+.hl{font-size:2.4rem;font-weight:700;text-align:center;background:linear-gradient(90deg,#ff9f0a,#ff375f,#0a84ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:20px 0}
+.ls{background:#1c1c1e;border-radius:14px;overflow:hidden}
+.li{width:100%;padding:13px 16px;background:0;border:0;border-bottom:1px solid #2c2c2e;color:#fff;font-size:.98rem;display:flex;justify-content:space-between;cursor:pointer}
+.li:last-child{border:0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pl{background:#1c1c1e;color:#ff9f0a;border:0;padding:5px 12px;border-radius:16px;font-size:.8rem;font-weight:600;cursor:pointer}
+.pkw{position:relative;height:180px;display:flex;align-items:center;justify-content:center;margin:14px 0}
+.pkb{position:absolute;left:0;right:0;height:36px;background:#1c1c1e;border-radius:8px;pointer-events:none}
+.pk{height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;z-index:1;width:80px;text-align:center}
+.pk::-webkit-scrollbar{display:none}
+.pk div{height:36px;line-height:36px;scroll-snap-align:center;font-size:1.3rem;color:#636366}
+.pk div.sel{color:#fff;font-weight:500}
+.pkl{z-index:1;font-size:.9rem;font-weight:600;margin:0 6px 0 -8px}
+.rad{position:relative;width:240px;height:240px;margin:4px auto}
+.rad svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rad circle{fill:none;stroke-width:7}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rt{font-size:3.5rem;font-weight:200;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;padding:0 10px;margin:8px 0}
+.btn{width:72px;height:72px;border-radius:50%;border:0;font-size:.86rem;cursor:pointer;position:relative}
+.btn::after{content:'';position:absolute;inset:3px;border-radius:50%;border:2px solid #000}
+.g{background:#1c1c1e;color:#8e8e93}.g.on{background:#333;color:#fff}.gr{background:#122b19;color:#30d158}.or{background:#332109;color:#ff9f0a}
+.card{background:#1c1c1e;border-radius:12px;padding:13px 15px;display:flex;justify-content:space-between;font-size:.92rem;cursor:pointer}
+.card:active{background:#2c2c2e}
+.dig{font-size:3.2rem;font-weight:200;text-align:center;font-variant-numeric:tabular-nums;margin:24px 0}
+.lap{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #2c2c2e;color:#ccc}
+.bbar{display:flex;border-top:1px solid #1c1c1e;padding-top:6px}
+.bt{flex:1;background:0;border:0;color:#8e8e93;font-size:.7rem;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.bt.on{color:#ff9f0a}.bt span{font-size:1.2rem}
+.trk{position:relative;height:50px;background:#1c1c1e;border:1px solid #3a3a3c;border-radius:25px;overflow:hidden;touch-action:none}
+.st{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:30px;font-weight:600;color:#ff9f0a;pointer-events:none}
+.kn{position:absolute;top:3px;left:3px;width:42px;height:42px;border-radius:50%;background:#ff453a;display:flex;align-items:center;justify-content:center;cursor:grab}
+#mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;align-items:flex-end;justify-content:center}
+.sht{width:100%;max-width:360px;background:#1c1c1e;border-radius:16px 16px 0 0;padding:14px 16px}
+#sn-list{max-height:55vh;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="s1" class="w" style="justify-content:center">
+  <div class="hl" id="hl">こんにちは</div>
+  <div class="ls">
+    <button class="li" onclick="go('ja')"><span>🇯🇵 日本語 (東京)</span><span>›</span></button>
+    <button class="li" onclick="go('en')"><span>🇺🇸 English (NY)</span><span>›</span></button>
+    <button class="li" onclick="go('ko')"><span>🇰🇷 한국어 (서울)</span><span>›</span></button>
+    <button class="li" onclick="go('zh')"><span>🇨🇳 中文 (北京)</span><span>›</span></button>
+  </div>
+</div>
+<div id="s2" class="w" style="display:none">
+  <div class="top"><b id="hd">タイマー</b><button class="pl" id="bl" onclick="s1.style.display='flex';s2.style.display='none'">🌐 言語</button></div>
+  <div id="ab" style="display:none"><div class="trk" id="trk"><div class="st" id="at">スライドで停止</div><div class="kn" id="kn">⏰</div></div></div>
+  <div id="v1" style="display:none;text-align:center"><div id="dt" style="color:#8e8e93;margin-top:24px"></div><div class="dig" id="ck">00:00:00</div><div id="ct" style="color:#ff9f0a">🇯🇵 東京 (JST)</div></div>
+  <div id="v2" style="display:none"><div class="dig" id="sw">00:00.00</div><div class="row"><button class="btn g on" id="sl" onclick="fSL()">リセット</button><button class="btn gr" id="sr" onclick="fSR()">開始</button></div><div id="lp" style="max-height:150px;overflow:auto"></div></div>
+  <div id="v3">
+    <div id="pka" class="pkw"><div class="pkb"></div><div class="pk" id="ph"></div><span class="pkl" id="lh">時間</span><div class="pk" id="pm"></div><span class="pkl" id="lm">分</span><div class="pk" id="ps"></div><span class="pkl" id="ls">秒</span></div>
+    <div id="rda" class="rad" style="display:none"><svg viewBox="0 0 200 200"><circle stroke="#1c1c1e" cx="100" cy="100" r="90"/><circle stroke="#ff9f0a" stroke-linecap="round" stroke-dasharray="565.48" id="rg" cx="100" cy="100" r="90"/></svg><div class="rc"><div class="rt" id="tm">00:30</div><div style="color:#8e8e93" id="et">🔔 8:39</div></div></div>
+    <div class="row"><button class="btn g" id="tc" onclick="xTm()">キャンセル</button><button class="btn gr" id="ts" onclick="gTm()">開始</button></div>
+    <div class="card" onclick="openSnd()"><span id="te">タイマー終了時</span><span style="color:#8e8e93"><b id="sn-lbl" style="font-weight:400">ラジアル</b> ›</span></div>
+  </div>
+  <div class="bbar">
+    <button class="bt" id="b1" onclick="tb(1,this)"><span>🌐</span><b id="t1">世界時計</b></button>
+    <button class="bt" id="b2" onclick="tb(2,this)"><span>⏱</span><b id="t2">ストップウォッチ</b></button>
+    <button class="bt on" id="b3" onclick="tb(3,this)"><span>⏲</span><b id="t3">タイマー</b></button>
+  </div>
+</div>
+<div id="mdl" onclick="if(event.target===this)closeSnd()">
+  <div class="sht">
+    <div class="top" style="margin-bottom:10px">
+      <button class="pl" style="background:#30d15822;color:#30d158" id="md-tst" onclick="playTone(snId,false)">▶ テスト</button>
+      <b id="md-t">タイマー終了時</b>
+      <button class="pl" id="md-ok" onclick="closeSnd()">設定</button>
+    </div>
+    <div class="ls" style="background:#2c2c2e" id="sn-list"></div>
+  </div>
+</div>
+<script>
+let ac=0,rL=0,dg=0,sx=0,cl='ja',sOn=0,sMs=0,sT=0,lps=[],tmD=30000,tmR=30000,tmSt=0,tmT=0,hV=0,mV=0,sV=30,snId=0;
+function snd(f,d,v=.08,tp='sine'){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const TONES=[
+  [[523,659,784,1046,784,659,523,659,784,1046],130,'sine'],
+  [[880,880,880,880],150,'sine'],
+  [[659,880,1174,1318],180,'sine'],
+  [[587,740,880,1174],160,'triangle'],
+  [[1046,1318,1568,2093],120,'sine'],
+  [[440,554,659,880,659,554],140,'sine'],
+  [[784,988,1174,1568],150,'sine'],
+  [[523,784,1046,1568],140,'triangle'],
+  [[392,494,587,784,988],130,'sine'],
+  [[1318,1174,1046,880,784],120,'sine'],
+  [[659,523,659,523,659],140,'sine'],
+  [[440,659,880,1108],170,'triangle'],
+  [[587,880,1174,1480],150,'sine'],
+  [[988,1318,988,1318],140,'sine'],
+  [[330,440,554,659,880],140,'triangle'],
+  [[740,932,1108,1480],150,'sine'],
+  [[523,659,784,988,1046],130,'sine'],
+  [[1174,988,784,587],140,'sine'],
+  [[659,784,988,1318],160,'triangle'],
+  [[494,622,740,988],160,'sine'],
+  [[880,1046,1318,1568],130,'sine'],
+  [[392,587,784,988],170,'triangle'],
+  [[1046,880,1046,1318],140,'sine'],
+  [[523,1046,784,1318],150,'sine'],
+  [[],0,'sine']
+];
+function playTone(id,chk=true){if(id===24)return;const t=TONES[id];t[0].forEach((f,i)=>setTimeout(()=>{if(!chk||rL)snd(f,.2,.08,t[2])},i*t[1]))}
+function bRad(){sRad();kn.style.left='3px';ab.style.display='block';if(snId!==24){rL=setInterval(()=>playTone(snId,true),1750);playTone(snId,true)}}
+function sRad(){if(rL){clearInterval(rL);rL=0}ab.style.display='none'}
+kn.onpointerdown=e=>{dg=1;sx=e.clientX-kn.offsetLeft;kn.setPointerCapture(e.pointerId)};
+kn.onpointermove=e=>{if(!dg)return;const m=trk.clientWidth-kn.clientWidth-6,x=Math.max(3,Math.min(m,e.clientX-sx));kn.style.left=x+'px';if(x>=m-4){dg=0;sRad()}};
+kn.onpointerup=()=>{if(dg){dg=0;kn.style.left='3px'}};
+function mkPk(el,max,def,cb){el.innerHTML='<div></div><div></div>'+Array.from({length:max},(_,i)=>`<div>${i}</div>`).join('')+'<div></div><div></div>';el.scrollTop=def*36;const u=()=>{const idx=Math.min(max-1,Math.max(0,Math.round(el.scrollTop/36)));[...el.children].forEach((c,i)=>c.className=i===idx+2?'sel':'');cb(idx)};u();el.onscroll=u}
+mkPk(ph,24,0,v=>{hV=v;sync()});mkPk(pm,60,0,v=>{mV=v;sync()});mkPk(ps,60,30,v=>{sV=v;sync()});
+function sync(){if(tmSt===0){tmD=tmR=(hV*3600+mV*60+sV)*1000||1000;rTm()}}
+const hs=['こんにちは','Hello','안녕하세요','你好'];let hi=0;setInterval(()=>{hi=(hi+1)%4;hl.textContent=hs[hi]},1500);
+const SN_JA='ラジアル,レーダー,チャイム,アペックス,ビーコン,ブレティン,バイザシー,回路,星座,コズミック,クリスタル,ヒルサイド,イルミネーション,ナイトアウル,オープニング,プレイタイム,プレスト,リフレクション,リップル,センチャ,シグナル,シルク,スローライズ,スターゲイズ,再生停止'.split(',');
+const SN_EN='Radial,Radar,Chime,Apex,Beacon,Bulletin,By The Seaside,Circuit,Constellation,Cosmic,Crystals,Hillside,Illuminate,Night Owl,Opening,Playtime,Presto,Reflection,Ripples,Sencha,Signal,Silk,Slow Rise,Stargaze,Stop Playing'.split(',');
+const D={
+  ja:{l:'ja-JP',z:'Asia/Tokyo',c:'🇯🇵 東京 (JST)',sn:SN_JA,u:'🌐 言語,世界時計,ストップウォッチ,タイマー,開始,一時停止,リセット,ラップ,キャンセル,スライドで停止,時間,分,秒,タイマー終了時,再開,設定,▶ テスト'.split(',')},
+  en:{l:'en-US',z:'America/New_York',c:'🇺🇸 New York (EST)',sn:SN_EN,u:'🌐 Lang,Clock,Stopwatch,Timer,Start,Pause,Reset,Lap,Cancel,slide to stop,hours,min,sec,When Timer Ends,Resume,Set,▶ Test'.split(',')},
+  ko:{l:'ko-KR',z:'Asia/Seoul',c:'🇰🇷 서울 (KST)',sn:SN_EN,u:'🌐 언어,세계 시계,스톱워치,타이머,시작,일시정지,재설정,랩,취소,밀어서 정지,시간,분,초,타이머 종료 시,재개,설정,▶ 테스트'.split(',')},
+  zh:{l:'zh-CN',z:'Asia/Shanghai',c:'🇨🇳 北京 (CST)',sn:SN_EN,u:'🌐 语言,世界时钟,秒表,计时器,启动,暂停,复位,计次,取消,滑动来停止,小时,分钟,秒,计时结束时,继续,设定,▶ 测试'.split(',')}
+};
+function openSnd(){const g=D[cl];document.getElementById('md-t').textContent=g.u[13];document.getElementById('md-ok').textContent=g.u[15];document.getElementById('md-tst').textContent=g.u[16];document.getElementById('sn-list').innerHTML=g.sn.map((n,i)=>`<button class="li" onclick="pickSn(${i})"><span>${i+1}. ${n}</span><span style="color:#ff9f0a">${i===snId?'✓':''}</span></button>`).join('');mdl.style.display='flex'}
+function pickSn(i){snId=i;document.getElementById('sn-lbl').textContent=D[cl].sn[i];playTone(i,false);openSnd()}
+function closeSnd(){mdl.style.display='none'}
+function go(k){cl=k;const g=D[k],u=g.u;bl.textContent=u[0];t1.textContent=u[1];t2.textContent=u[2];t3.textContent=u[3];ct.textContent=g.c;sr.textContent=sOn?u[5]:u[4];sl.textContent=sOn?u[7]:u[6];tc.textContent=u[8];ts.textContent=tmSt===1?u[5]:(tmSt===2?u[14]:u[4]);at.textContent=u[9];lh.textContent=u[10];lm.textContent=u[11];ls.textContent=u[12];te.textContent=u[13];document.getElementById('sn-lbl').textContent=g.sn[snId];s1.style.display='none';s2.style.display='flex'}
+function tb(n,b){[b1,b2,b3].forEach(x=>x.classList.remove('on'));b.classList.add('on');v1.style.display=n==1?'block':'none';v2.style.display=n==2?'block':'none';v3.style.display=n==3?'block':'none';hd.textContent=D[cl].u[n]}
+function loop(){const now=performance.now(),d=new Date(),g=D[cl];dt.textContent=d.toLocaleDateString(g.l,{timeZone:g.z,year:'numeric',month:'short',day:'numeric',weekday:'short'});ck.textContent=d.toLocaleTimeString(g.l,{timeZone:g.z,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:cl==='en'});if(sOn){sMs+=now-sT;sT=now;sw.textContent=fmt(sMs)}if(tmSt===1){tmR=Math.max(0,tmR-(now-tmT));tmT=now;rTm();if(tmR<=0){xTm();bRad()}}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function fmt(m){const s=Math.floor(m/1000);return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}.${String(Math.floor((m%1000)/10)).padStart(2,'0')}`}
+function fSR(){const u=D[cl].u;sOn=!sOn;if(sOn){sT=performance.now();sr.textContent=u[5];sr.className='btn or';sl.textContent=u[7]}else{sr.textContent=u[4];sr.className='btn gr';sl.textContent=u[6]}}
+function fSL(){if(sOn){lps.unshift(fmt(sMs));lp.innerHTML=lps.map((v,i)=>`<div class="lap"><span>#${lps.length-i}</span><span>${v}</span></div>`).join('')}else{sMs=0;lps=[];sw.textContent='00:00.00';lp.innerHTML=''}}
+function rTm(){const s=Math.ceil(tmR/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;tm.textContent=(h>0?String(h).padStart(2,'0')+':':'')+`${String(m).padStart(2,'0')}:${String(sc).padStart(2,'0')}`;rg.style.strokeDashoffset=565.48*(1-(tmD>0?tmR/tmD:0))}
+function gTm(){const u=D[cl].u;if(tmSt!==1){sRad();if(tmSt===0){sync();const e=new Date(Date.now()+tmR),g=D[cl];et.textContent='🔔 '+e.toLocaleTimeString(g.l,{timeZone:g.z,hour:'numeric',minute:'2-digit'})}tmSt=1;tmT=performance.now();pka.style.display='none';rda.style.display='block';tc.className='btn g on';ts.textContent=u[5];ts.className='btn or'}else{tmSt=2;ts.textContent=u[14];ts.className='btn gr'}}
+function xTm(){tmSt=0;rda.style.display='none';pka.style.display='flex';tc.className='btn g';ts.textContent=D[cl].u[4];ts.className='btn gr';sync()}
+</script>
+</body>
+</html>
